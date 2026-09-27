@@ -11,6 +11,7 @@ export interface PersonalInfo {
   phone: string;
   github: string;
   social: string;
+  portfolio: string;
   summary: string;
 }
 
@@ -25,5 +26,6 @@ export interface PersonalInfoForm {
   phone: FormControl<string | null>;
   github: FormControl<string | null>;
   social: FormControl<string | null>;
+  portfolio: FormControl<string | null>;
   summary: FormControl<string | null>;
 }

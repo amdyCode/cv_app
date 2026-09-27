@@ -19,6 +19,7 @@ export const DEFAULT_JSON_TEMPLATE = JSON.stringify({
     phone: "06 12 34 56 78",
     github: "https://github.com/johndoe",
     social: "https://linkedin.com/in/johndoe",
+    portfolio: "https://mon-portfolio.dev",
     summary: "Passionné par le développement web et les architectures scalables."
   },
   experiences: [
@@ -74,6 +75,7 @@ export const cvForm = new FormGroup<CvFormModel>({
     phone: new FormControl<string | null>(''),
     github: new FormControl<string | null>('', [Validators.pattern(/^https:\/\/github\.com\/.+/)]),
     social: new FormControl<string | null>('', [Validators.pattern(/^https:\/\/(www\.)?linkedin\.com\/.+/)]),
+    portfolio: new FormControl<string | null>(''),
     summary: new FormControl<string | null>('')
   }),
   experiences: new FormArray<FormGroup<ExperienceForm>>([]),

@@ -24,6 +24,7 @@ export class CvStateService {
       phone: '',
       github: '',
       social: '',
+      portfolio: '',
       summary: ''
     },
     experiences: [],
