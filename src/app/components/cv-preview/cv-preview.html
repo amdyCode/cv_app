@@ -10,44 +10,16 @@
   <div class="cv-preview-container" [style.--accent-color]="themeColor()">
 
     <!-- Header : photo + identité + contacts, en ligne -->
-    <div class="cv-top-header">      
+    <div class="cv-top-header">
+      @if (personalInfo().photoUrl) {
       <div class="header-photo">
-        @if (personalInfo().photoUrl) {
         <img [src]="personalInfo().photoUrl" class="profile-img" alt="">
-        } @else {
-        <div class="profile-img-placeholder"></div>
-        }
       </div>
+      }
 
       <div class="header-content">
         <h1 class="full-name">{{ personalInfo().fullName || 'VOTRE NOM' }}</h1>
         <h2 class="job-title">{{ personalInfo().jobTitle || 'VOTRE MÉTIER' }}</h2>
-        @if (personalInfo().subtitle) {
-        <p class="subtitle-text">{{ personalInfo().subtitle }}</p>
-        }
-
-        <div class="contact-row">
-          @if (personalInfo().age) {
-          <div class="contact-item">
-            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="8" r="4" />
-              <path stroke-linecap="round" d="M4 21c0-4 3.6-7 8-7s8 3 8 7" />
-            </svg>
-            <span>{{ personalInfo().age }} ans</span>
-          </div>
-          }
-
-          @if (personalInfo().email) {
-          <div class="contact-item">
-            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round"
-                d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-            </svg>
-            <span>{{ personalInfo().email }}</span>
-          </div>
-          }
-        </div>
-
         <div class="contact-row">
           @if (personalInfo().github) {
           <div class="contact-item">
@@ -86,6 +58,24 @@
             </svg>
             <a [href]="normalizeUrl(personalInfo().portfolio)" target="_blank" rel="noopener"
               class="contact-link">Portfolio</a>
+          </div>
+          }
+          @if (personalInfo().email) {
+          <div class="contact-item">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+            <span>{{ personalInfo().email }}</span>
+          </div>
+          }
+          @if (personalInfo().age) {
+          <div class="contact-item">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="8" r="4" />
+              <path stroke-linecap="round" d="M4 21c0-4 3.6-7 8-7s8 3 8 7" />
+            </svg>
+            <span>{{ personalInfo().age }} ans</span>
           </div>
           }
         </div>
@@ -176,7 +166,7 @@
           <h3 class="section-title">Hard Skills</h3>
           <div class="skills-pill-container">
             @for (skill of skills(); track skill.id) {
-            <span class="skill-pill">{{ skill.name }}</span>
+            <span class="skill-pill" [class.highlighted]="skill.highlighted">{{ skill.name }}</span>
             }
           </div>
         </section>

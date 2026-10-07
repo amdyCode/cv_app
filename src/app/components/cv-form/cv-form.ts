@@ -310,7 +310,7 @@ export class CvForm implements OnInit, OnDestroy {
     this.skills.push(new FormGroup<SkillForm>({
       id: new FormControl<string | null>(crypto.randomUUID()),
       name: new FormControl<string | null>(''),
-      level: new FormControl<string | null>('Beginner')
+      highlighted: new FormControl<boolean | null>(false)
     }));
   }
 

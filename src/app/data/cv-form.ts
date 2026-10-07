@@ -12,7 +12,6 @@ export const DEFAULT_JSON_TEMPLATE = JSON.stringify({
   personalInfo: {
     fullName: "John Doe",
     jobTitle: "Ingénieur Logiciel",
-    subtitle: "Recherche de nouvelles opportunités",
     age: 28,
     email: "john.doe@example.com",
     phonePrefix: "FR",
@@ -48,8 +47,8 @@ export const DEFAULT_JSON_TEMPLATE = JSON.stringify({
     }
   ],
   skills: [
-    { name: "Angular", level: "Advanced" },
-    { name: "TypeScript", level: "Advanced" }
+    { name: "Angular", highlighted: true },
+    { name: "TypeScript", highlighted: false }
   ],
   softSkills: [
     { name: "Travail en équipe" },
@@ -67,7 +66,6 @@ export const cvForm = new FormGroup<CvFormModel>({
   personalInfo: new FormGroup<PersonalInfoForm>({
     fullName: new FormControl<string | null>(''),
     jobTitle: new FormControl<string | null>(''),
-    subtitle: new FormControl<string | null>(''),
     photoUrl: new FormControl<string | null>(''),
     age: new FormControl<number | null>(null),
     email: new FormControl<string | null>(''),

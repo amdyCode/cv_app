@@ -3,7 +3,7 @@ import { FormControl } from "@angular/forms";
 export interface Skill {
   id: string;
   name: string;
-  level: 'Beginner' | 'Intermediate' | 'Advanced' | 'Expert';
+  highlighted: boolean;
 }
 
 export interface SoftSkill {
@@ -14,7 +14,7 @@ export interface SoftSkill {
 export interface SkillForm {
   id: FormControl<string | null>;
   name: FormControl<string | null>;
-  level: FormControl<string | null>;
+  highlighted: FormControl<boolean | null>;
 }
 
 export interface SoftSkillForm {

@@ -3,7 +3,6 @@ import { FormControl } from "@angular/forms";
 export interface PersonalInfo {
   fullName: string;
   jobTitle: string;
-  subtitle: string;
   photoUrl: string;
   age: number | null;
   email: string;
@@ -18,7 +17,6 @@ export interface PersonalInfo {
 export interface PersonalInfoForm {
   fullName: FormControl<string | null>;
   jobTitle: FormControl<string | null>;
-  subtitle: FormControl<string | null>;
   photoUrl: FormControl<string | null>;
   age: FormControl<number | null>;
   email: FormControl<string | null>;

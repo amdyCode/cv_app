@@ -182,7 +182,7 @@ export function populateFormArrays(cvForm: FormGroup<CvFormModel>, data: any) {
     skills.push(new FormGroup<SkillForm>({
       id: new FormControl<string | null>(skill.id || crypto.randomUUID()),
       name: new FormControl<string | null>(skill.name || ''),
-      level: new FormControl<string | null>(skill.level || 'Beginner')
+      highlighted: new FormControl<boolean | null>(skill.highlighted || false)
     }));
   });
 

@@ -16,7 +16,6 @@ export class CvStateService {
     personalInfo: {
       fullName: '',
       jobTitle: '',
-      subtitle: '',
       photoUrl: '',
       age: null,
       email: '',
