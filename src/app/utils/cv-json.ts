@@ -4,7 +4,7 @@ import { CvFormModel } from '../models/cv';
 import { ExperienceForm } from '../models/experience';
 import { ProjectForm } from '../models/project';
 import { EducationForm } from '../models/education';
-import { SkillForm, SoftSkillForm } from '../models/skill';
+import { SkillForm, SkillGroupForm, SoftSkillForm } from '../models/skill';
 import { LanguageForm } from '../models/language';
 
 export function isValidDate(value: string): boolean {
@@ -103,24 +103,51 @@ export function parseAndValidateJson(jsonString: string, validCountryCodes: stri
     // Date validation for experiences
     (data.experiences || []).forEach((exp: any, i: number) => {
       if (exp.startDate && !isValidDate(exp.startDate)) {
-        throw new Error(`Format attendu : AAAA-MM-JJ (ex: 2020-01-15).`);
+        throw new Error(`Format attendu pour startDate : AAAA-MM-JJ ou AAAA-MM (ex: 2020-01-15).`);
       }
       if (exp.endDate && !isValidDate(exp.endDate)) {
-        throw new Error(`Format attendu : AAAA-MM-JJ (ex: 2024-06-30).`);
+        throw new Error(`Format attendu pour endDate : AAAA-MM-JJ ou AAAA-MM (ex: 2024-06-30). Laissez vide pour "Présent".`);
       }
     });
 
-    // Date validation for education
-    (data.education || []).forEach((edu: any, i: number) => {
-      if (edu.graduationDate && !isValidDate(edu.graduationDate)) {
-        throw new Error(`Format attendu : AAAA-MM-JJ (ex: 2019-06-30).`);
+    // Skills validation (groupes de compétences)
+    (data.skills || []).forEach((group: any) => {
+      if (typeof group !== 'object' || group === null || typeof group.category !== 'string') {
+        throw new Error(`Erreur de type : chaque élément de skills doit avoir une "category" (texte) et un tableau "items".`);
       }
+      if (!Array.isArray(group.items)) {
+        throw new Error(`Erreur de type : skills["${group.category}"].items doit être un tableau.`);
+      }
+      group.items.forEach((item: any) => {
+        if (typeof item !== 'object' || item === null || typeof item.name !== 'string') {
+          throw new Error(`Erreur de type : chaque skill de "${group.category}" doit avoir un "name" (texte).`);
+        }
+        if (item.highlighted !== undefined && typeof item.highlighted !== 'boolean') {
+          throw new Error(`Erreur de type : "highlighted" de "${item.name}" doit être true ou false.`);
+        }
+      });
     });
 
     return { success: true, data };
   } catch (e: any) {
     return { success: false, error: e.message || "Erreur lors du parsing JSON. Vérifiez la syntaxe." };
   }
+}
+
+export function createSkill(skill?: any): FormGroup<SkillForm> {
+  return new FormGroup<SkillForm>({
+    id: new FormControl<string | null>(skill?.id || crypto.randomUUID()),
+    name: new FormControl<string | null>(skill?.name || ''),
+    highlighted: new FormControl<boolean | null>(!!skill?.highlighted)
+  });
+}
+
+export function createSkillGroup(group?: any): FormGroup<SkillGroupForm> {
+  return new FormGroup<SkillGroupForm>({
+    id: new FormControl<string | null>(group?.id || crypto.randomUUID()),
+    category: new FormControl<string | null>(group?.category || ''),
+    items: new FormArray<FormGroup<SkillForm>>((group?.items || []).map((item: any) => createSkill(item)))
+  });
 }
 
 export function populateFormArrays(cvForm: FormGroup<CvFormModel>, data: any) {
@@ -141,8 +168,9 @@ export function populateFormArrays(cvForm: FormGroup<CvFormModel>, data: any) {
   (data.experiences || []).forEach((exp: any) => {
     experiences.push(new FormGroup<ExperienceForm>({
       id: new FormControl<string | null>(exp.id || crypto.randomUUID()),
-      company: new FormControl<string | null>(exp.company || ''),
       position: new FormControl<string | null>(exp.position || ''),
+      company: new FormControl<string | null>(exp.company || ''),
+      location: new FormControl<string | null>(exp.location || ''),
       startDate: new FormControl<string | null>(exp.startDate || ''),
       endDate: new FormControl<string | null>(exp.endDate || ''),
       description: new FormControl<string | null>(exp.description || '')
@@ -171,19 +199,14 @@ export function populateFormArrays(cvForm: FormGroup<CvFormModel>, data: any) {
   (data.education || []).forEach((edu: any) => {
     education.push(new FormGroup<EducationForm>({
       id: new FormControl<string | null>(edu.id || crypto.randomUUID()),
-      institution: new FormControl<string | null>(edu.institution || ''),
       degree: new FormControl<string | null>(edu.degree || ''),
-      fieldOfStudy: new FormControl<string | null>(edu.fieldOfStudy || ''),
-      graduationDate: new FormControl<string | null>(edu.graduationDate || '')
+      institution: new FormControl<string | null>(edu.institution || ''),
+      period: new FormControl<string | null>(edu.period || '')
     }));
   });
 
-  (data.skills || []).forEach((skill: any) => {
-    skills.push(new FormGroup<SkillForm>({
-      id: new FormControl<string | null>(skill.id || crypto.randomUUID()),
-      name: new FormControl<string | null>(skill.name || ''),
-      highlighted: new FormControl<boolean | null>(skill.highlighted || false)
-    }));
+  (data.skills || []).forEach((group: any) => {
+    skills.push(createSkillGroup(group));
   });
 
   (data.softSkills || []).forEach((soft: any) => {

@@ -211,14 +211,19 @@
           <button type="button" class="btn-remove" (click)="removeExperience(i)">Remove</button>
         </div>
 
+        <div class="form-group">
+          <label>Poste</label>
+          <input type="text" formControlName="position" placeholder="Développeur Full Stack">
+        </div>
+
         <div class="form-row">
           <div class="form-group">
-            <label>Company</label>
-            <input type="text" formControlName="company">
+            <label>Entreprise / Secteur d'activité</label>
+            <input type="text" formControlName="company" placeholder="Secteur Fintech & Mobile Banking">
           </div>
           <div class="form-group">
-            <label>Position</label>
-            <input type="text" formControlName="position">
+            <label>Lieu (optionnel)</label>
+            <input type="text" formControlName="location" placeholder="Dakar, Sénégal ou Remote">
           </div>
         </div>
 
@@ -228,14 +233,14 @@
             <input type="date" formControlName="startDate">
           </div>
           <div class="form-group">
-            <label>End Date</label>
+            <label>End Date (vide = Présent)</label>
             <input type="date" formControlName="endDate">
           </div>
         </div>
 
         <div class="form-group">
-          <label>Description (Use newlines for bullet points)</label>
-          <textarea formControlName="description" rows="3"></textarea>
+          <label>Missions (une ligne = une puce)</label>
+          <textarea formControlName="description" rows="5"></textarea>
         </div>
       </div>
       }
@@ -261,7 +266,7 @@
             <input type="text" formControlName="title">
           </div>
           <div class="form-group">
-            <label>Technologies (Comma separated)</label>
+            <label>Stack (séparée par des virgules)</label>
             <input type="text" formControlName="technologies" placeholder="VueJS, .NET, Docker">
           </div>
         </div>
@@ -273,8 +278,8 @@
         </div>
 
         <div class="form-group">
-          <label>Description</label>
-          <textarea formControlName="description" rows="3"></textarea>
+          <label>Description (une ligne = une puce)</label>
+          <textarea formControlName="description" rows="5"></textarea>
         </div>
       </div>
       }
@@ -296,24 +301,18 @@
 
         <div class="form-row">
           <div class="form-group">
-            <label>Institution</label>
-            <input type="text" formControlName="institution">
+            <label>Diplôme</label>
+            <input type="text" formControlName="degree" placeholder="Master 1 Génie Logiciel">
           </div>
           <div class="form-group">
-            <label>Degree</label>
-            <input type="text" formControlName="degree">
+            <label>Établissement</label>
+            <input type="text" formControlName="institution" placeholder="Université de Paris">
           </div>
         </div>
 
-        <div class="form-row">
-          <div class="form-group">
-            <label>Field of Study</label>
-            <input type="text" formControlName="fieldOfStudy">
-          </div>
-          <div class="form-group">
-            <label>Graduation Date</label>
-            <input type="date" formControlName="graduationDate">
-          </div>
+        <div class="form-group">
+          <label>Période / Statut (optionnel)</label>
+          <input type="text" formControlName="period" placeholder="en cours, 2022 - 2025...">
         </div>
       </div>
       }
@@ -322,21 +321,38 @@
     <!-- Skills -->
     <div formArrayName="skills" class="form-section">
       <div class="section-header">
-        <h3>Hard Skills</h3>
-        <button type="button" class="btn-add" (click)="addSkill()">+ Add</button>
+        <h3>Compétences techniques</h3>
+        <button type="button" class="btn-add" (click)="addSkillGroup()">+ Catégorie</button>
       </div>
 
-      @for (skill of skills.controls; track skill.value.id; let i = $index) {
-      <div [formGroupName]="i" class="array-item skill-item">
+      @for (group of skills.controls; track group.value.id; let i = $index) {
+      <div [formGroupName]="i" class="array-item">
+        <div class="item-header">
+          <h4>Catégorie {{ i + 1 }}</h4>
+          <button type="button" class="btn-remove" (click)="removeSkillGroup(i)">Remove</button>
+        </div>
+
         <div class="form-group">
-          <input type="text" formControlName="name" placeholder="Skill Name">
+          <label>Nom de la catégorie</label>
+          <input type="text" formControlName="category" placeholder="Backend & APIs">
         </div>
-        <div class="form-group checkbox-group"
-          style="flex-direction: row; align-items: center; justify-content: center;">
-          <input type="checkbox" formControlName="highlighted" style="width: auto;">
-          <label style="margin-left: 8px;">Mettre en évidence</label>
+
+        <div formArrayName="items">
+          @for (skill of getSkillItems(i).controls; track skill.value.id; let j = $index) {
+          <div [formGroupName]="j" class="array-item skill-item">
+            <div class="form-group">
+              <input type="text" formControlName="name" placeholder="Java (Spring Boot)">
+            </div>
+            <div class="form-group checkbox-group"
+              style="flex-direction: row; align-items: center; justify-content: center;">
+              <input type="checkbox" formControlName="highlighted" style="width: auto;">
+              <label style="margin-left: 8px;">Mettre en évidence</label>
+            </div>
+            <button type="button" class="btn-remove-icon" (click)="removeSkill(i, j)">✕</button>
+          </div>
+          }
         </div>
-        <button type="button" class="btn-remove-icon" (click)="removeSkill(i)">✕</button>
+        <button type="button" class="btn-add" (click)="addSkill(i)">+ Compétence</button>
       </div>
       }
     </div>

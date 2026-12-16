@@ -1,10 +1,10 @@
-import { computed, Injectable, signal } from '@angular/core';
+﻿import { computed, Injectable, signal } from '@angular/core';
 import { CvData } from '../../models/cv';
 import { Experience } from '../../models/experience';
 import { PersonalInfo } from '../../models/personal-info';
 import { Project } from '../../models/project';
 import { Education } from '../../models/education';
-import { Skill, SoftSkill } from '../../models/skill';
+import { SkillGroup, SoftSkill } from '../../models/skill';
 import { Language } from '../../models/language';
 
 @Injectable({
@@ -68,7 +68,7 @@ export class CvStateService {
     this.state.update(current => ({ ...current, education }));
   }
 
-  setSkills(skills: Skill[]) {
+  setSkills(skills: SkillGroup[]) {
     this.state.update(current => ({ ...current, skills }));
   }
 
@@ -80,3 +80,4 @@ export class CvStateService {
     this.state.update(current => ({ ...current, languages }));
   }
 }
+

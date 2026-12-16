@@ -8,14 +8,12 @@ import { FillOnTab } from '../../directives/fill-on-tab';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { DomSanitizer } from '@angular/platform-browser';
 import { cvForm, DEFAULT_JSON_TEMPLATE } from '../../data/cv-form';
-import { PersonalInfoForm } from '../../models/personal-info';
-import { CvFormModel } from '../../models/cv';
 import { ExperienceForm } from '../../models/experience';
 import { ProjectForm } from '../../models/project';
 import { EducationForm } from '../../models/education';
-import { SkillForm, SoftSkillForm } from '../../models/skill';
+import { SoftSkillForm } from '../../models/skill';
 import { LanguageForm } from '../../models/language';
-import { syntaxHighlight, parseAndValidateJson, populateFormArrays } from '../../utils/cv-json';
+import { syntaxHighlight, parseAndValidateJson, populateFormArrays, createSkill, createSkillGroup } from '../../utils/cv-json';
 
 
 @Component({
@@ -251,8 +249,9 @@ export class CvForm implements OnInit, OnDestroy {
   addExperience() {
     this.experiences.push(new FormGroup<ExperienceForm>({
       id: new FormControl<string | null>(crypto.randomUUID()),
-      company: new FormControl<string | null>(''),
       position: new FormControl<string | null>(''),
+      company: new FormControl<string | null>(''),
+      location: new FormControl<string | null>(''),
       startDate: new FormControl<string | null>(''),
       endDate: new FormControl<string | null>(''),
       description: new FormControl<string | null>('')
@@ -290,10 +289,9 @@ export class CvForm implements OnInit, OnDestroy {
   addEducation() {
     this.education.push(new FormGroup<EducationForm>({
       id: new FormControl<string | null>(crypto.randomUUID()),
-      institution: new FormControl<string | null>(''),
       degree: new FormControl<string | null>(''),
-      fieldOfStudy: new FormControl<string | null>(''),
-      graduationDate: new FormControl<string | null>('')
+      institution: new FormControl<string | null>(''),
+      period: new FormControl<string | null>('')
     }));
   }
 
@@ -306,16 +304,24 @@ export class CvForm implements OnInit, OnDestroy {
     return this.cvForm.controls.skills;
   }
 
-  addSkill() {
-    this.skills.push(new FormGroup<SkillForm>({
-      id: new FormControl<string | null>(crypto.randomUUID()),
-      name: new FormControl<string | null>(''),
-      highlighted: new FormControl<boolean | null>(false)
-    }));
+  addSkillGroup() {
+    this.skills.push(createSkillGroup());
   }
 
-  removeSkill(index: number) {
+  removeSkillGroup(index: number) {
     this.skills.removeAt(index);
+  }
+
+  getSkillItems(groupIndex: number) {
+    return this.skills.at(groupIndex).controls.items;
+  }
+
+  addSkill(groupIndex: number) {
+    this.getSkillItems(groupIndex).push(createSkill());
+  }
+
+  removeSkill(groupIndex: number, skillIndex: number) {
+    this.getSkillItems(groupIndex).removeAt(skillIndex);
   }
 
   // --- Soft Skills ---

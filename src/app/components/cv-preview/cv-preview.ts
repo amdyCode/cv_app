@@ -33,6 +33,30 @@ export class CvPreview {
       this.skills().length > 0;
   });
 
+  hasSkills = computed(() => this.skills().some(group => group.items.length > 0));
+
+  softSkillsText = computed(() => this.softSkills().map(s => s.name).filter(n => !!n).join(', '));
+
+  languagesText = computed(() =>
+    this.languages()
+      .filter(l => !!l.name)
+      .map(l => (l.level ? `${l.name} (${l.level})` : l.name))
+      .join(', ')
+  );
+
+  private readonly months = [
+    'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
+    'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'
+  ];
+
+  formatDate(value: string | undefined): string {
+    if (!value) return '';
+    const match = /^(\d{4})-(\d{2})/.exec(value);
+    if (!match) return value;
+    const month = this.months[parseInt(match[2], 10) - 1];
+    return month ? `${month} ${match[1]}` : value;
+  }
+
   phoneDisplay = computed(() => {
     const info = this.personalInfo();
     if (!info.phone) return '';

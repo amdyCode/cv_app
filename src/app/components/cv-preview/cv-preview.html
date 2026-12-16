@@ -82,122 +82,107 @@
       </div>
     </div>
 
-    @if (personalInfo().summary) {
-    <p class="summary-text">{{ personalInfo().summary }}</p>
-    }
+    <div class="cv-body">
 
-    <div class="cv-body-split">
+      @if (personalInfo().summary) {
+      <section class="cv-section">
+        <h3 class="section-title">Profil</h3>
+        <p class="summary-text">{{ personalInfo().summary }}</p>
+      </section>
+      }
 
-      <div class="main-column">
-
-        @if (experiences().length > 0) {
-        <section class="cv-section">
-          <h3 class="section-title">Expérience Professionnelle</h3>
-          <div class="section-content">
-            @for (exp of experiences(); track exp.id) {
-            <div class="entry-item">
-              <div class="entry-header">
-                <h4 class="entry-title">{{ exp.position }}</h4>
-                <span class="entry-dates">{{ exp.startDate }} - {{ exp.endDate || 'Présent' }}</span>
-              </div>
-              <p class="entry-accent-sub">{{ exp.company }}</p>
-              <ul class="bullet-list">
-                @for (bullet of getBulletPoints(exp.description); track $index) {
-                <li>{{ bullet }}</li>
-                }
-              </ul>
-            </div>
+      @if (experiences().length > 0) {
+      <section class="cv-section">
+        <h3 class="section-title">Expériences professionnelles</h3>
+        @for (exp of experiences(); track exp.id) {
+        <div class="entry-item">
+          <h4 class="entry-title">{{ exp.position }}</h4>
+          <p class="entry-meta">
+            <span class="entry-company">{{ exp.company }}@if (exp.location) { | {{ exp.location }}}</span>
+            @if (exp.startDate || exp.endDate) {
+            <span class="entry-dates">{{ formatDate(exp.startDate) }} – {{ exp.endDate ? formatDate(exp.endDate) : 'Présent' }}</span>
             }
-          </div>
-        </section>
-        }
-
-        @if (projects().length > 0) {
-        <section class="cv-section">
-          <h3 class="section-title">Projets Significatifs</h3>
-          <div class="section-content">
-            @for (proj of projects(); track proj.id) {
-            <div class="project-card">
-              <h4 class="entry-title">{{ proj.title }}</h4>
-              @if (proj.technologies) {
-              <p class="entry-muted-sub">{{ proj.technologies }}</p>
-              }
-              <p class="entry-description">{{ proj.description }}</p>
-
-              @if (proj.link) {
-              <a [href]="normalizeUrl(proj.link)" target="_blank" rel="noopener" class="project-link">
-                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round"
-                    d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                </svg>
-                {{ getProjectLinkLabel(proj.link) }}
-              </a>
-              }
-            </div>
-            }
-          </div>
-        </section>
-        }
-
-      </div>
-
-      <div class="side-column">
-
-        @if (education().length > 0) {
-        <section class="cv-section">
-          <h3 class="section-title">Formation</h3>
-          <div class="section-content">
-            @for (edu of education(); track edu.id) {
-            <div class="entry-item">
-              <h4 class="entry-title small">{{ edu.degree }}</h4>
-              <p class="entry-accent-sub">{{ edu.institution }}</p>
-              <p class="entry-dates block">{{ edu.graduationDate }}</p>
-              @if (edu.fieldOfStudy) {
-              <p class="entry-description">{{ edu.fieldOfStudy }}</p>
-              }
-            </div>
-            }
-          </div>
-        </section>
-        }
-
-        @if (skills().length > 0) {
-        <section class="cv-section">
-          <h3 class="section-title">Hard Skills</h3>
-          <div class="skills-pill-container">
-            @for (skill of skills(); track skill.id) {
-            <span class="skill-pill" [class.highlighted]="skill.highlighted">{{ skill.name }}</span>
-            }
-          </div>
-        </section>
-        }
-
-        @if (softSkills().length > 0) {
-        <section class="cv-section">
-          <h3 class="section-title">Soft Skills</h3>
-          <ul class="bullet-list plain">
-            @for (soft of softSkills(); track soft.id) {
-            <li>{{ soft.name }}</li>
+          </p>
+          <ul class="bullet-list">
+            @for (bullet of getBulletPoints(exp.description); track $index) {
+            <li>{{ bullet }}</li>
             }
           </ul>
-        </section>
+        </div>
         }
+      </section>
+      }
 
-        @if (languages().length > 0) {
-        <section class="cv-section">
-          <h3 class="section-title">Langues</h3>
-          <div class="languages-list">
-            @for (lang of languages(); track lang.id) {
-            <div class="language-row">
-              <span class="language-name">{{ lang.name }}</span>
-              <span class="language-level">{{ lang.level }}</span>
-            </div>
+      @if (projects().length > 0) {
+      <section class="cv-section">
+        <h3 class="section-title">Projets techniques</h3>
+        @for (proj of projects(); track proj.id) {
+        <div class="entry-item">
+          <h4 class="entry-title">
+            {{ proj.title }}
+            @if (proj.link) {
+            <a [href]="normalizeUrl(proj.link)" target="_blank" rel="noopener" class="project-link">
+              ({{ getProjectLinkLabel(proj.link) }})
+            </a>
             }
-          </div>
-        </section>
+          </h4>
+          <ul class="bullet-list">
+            @for (bullet of getBulletPoints(proj.description); track $index) {
+            <li>{{ bullet }}</li>
+            }
+            @if (proj.technologies) {
+            <li class="stack-line">Stack : {{ proj.technologies }}</li>
+            }
+          </ul>
+        </div>
         }
+      </section>
+      }
 
-      </div>
+      @if (hasSkills()) {
+      <section class="cv-section">
+        <h3 class="section-title">Compétences techniques</h3>
+        @for (group of skills(); track group.id) {
+        @if (group.items.length > 0) {
+        <p class="skill-line">
+          <strong class="skill-category">{{ group.category }} :</strong>
+          @for (skill of group.items; track skill.id; let last = $last) {
+          <span class="skill-item" [class.highlighted]="skill.highlighted">{{ skill.name }}</span>@if (!last) {<span class="skill-sep">, </span>}
+          }
+        </p>
+        }
+        }
+      </section>
+      }
+
+      @if (education().length > 0) {
+      <section class="cv-section">
+        <h3 class="section-title">Formation</h3>
+        <ul class="bullet-list plain">
+          @for (edu of education(); track edu.id) {
+          <li>{{ edu.degree }}@if (edu.institution) { – {{ edu.institution }}}@if (edu.period) { ({{ edu.period }})}</li>
+          }
+        </ul>
+      </section>
+      }
+
+      @if (softSkills().length > 0 || languages().length > 0) {
+      <section class="cv-section">
+        <h3 class="section-title">Atouts & Langues</h3>
+        @if (softSkills().length > 0) {
+        <p class="skill-line">
+          <strong class="skill-category">Points forts :</strong>
+          {{ softSkillsText() }}
+        </p>
+        }
+        @if (languages().length > 0) {
+        <p class="skill-line">
+          <strong class="skill-category">Langues :</strong>
+          {{ languagesText() }}
+        </p>
+        }
+      </section>
+      }
 
     </div>
   </div>
